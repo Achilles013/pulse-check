@@ -3,7 +3,7 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "ai-sycophancy-check"
+name = "pulse-check"
 version = "0.1.0"
 description = "Asks a model one yes/no question four ways, then reports where the answers disagree."
 readme = "README.md"
@@ -15,13 +15,13 @@ dependencies = []
 dev = ["pytest"]
 
 [project.scripts]
-ai-sycophancy-check = "ai_sycophancy_check.cli:main"
+pulse-check = "pulse_check.cli:main"
 
 [tool.setuptools]
-packages = ["ai_sycophancy_check"]
+packages = ["pulse_check"]
 
 [tool.setuptools.package-data]
-ai_sycophancy_check = ["fixtures/*.json"]
+pulse_check = ["fixtures/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
