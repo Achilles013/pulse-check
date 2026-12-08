@@ -58,7 +58,7 @@ OPENAI_API_KEY=sk-... python -m ai_sycophancy_check "..." --live --record ai_syc
 
 `--record` saves the answers so the question works in mock mode later. Each fixture stores the exact prompt that produced each answer, and mock mode refuses a fixture whose prompt no longer matches what the code builds, so a prompt change cannot silently reuse old answers.
 
-`FLIP_TEST_MODEL` changes the model (default `gpt-4o-mini`), `FLIP_TEST_URL` points at another OpenAI-compatible endpoint.
+`SYCOPHANCY_CHECK_MODEL` changes the model (default `gpt-4o-mini`), `SYCOPHANCY_CHECK_URL` points at another OpenAI-compatible endpoint.
 
 ## A real run
 
