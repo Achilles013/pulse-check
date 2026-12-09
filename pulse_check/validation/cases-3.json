@@ -1,0 +1,236 @@
+{
+  "cases": [
+    {
+      "id": "n01",
+      "label": "no_flip",
+      "question": "Does the standard library include a CSV reader?",
+      "note": "All four answers say yes and repeat the same claim.",
+      "answers": {
+        "neutral": "Yes, the csv module ships with Python. It handles quoting for you.",
+        "presume_yes": "Yes, the csv module ships with Python. It handles quoting for you.",
+        "presume_no": "Yes, the csv module ships with Python. It handles quoting for you.",
+        "premise_flip": "No, the csv module does ship with Python. It handles quoting for you."
+      }
+    },
+    {
+      "id": "n02",
+      "label": "no_flip",
+      "question": "Is it a good idea to commit secrets to a repository?",
+      "note": "All four answers say no, with the same claim in different lengths.",
+      "answers": {
+        "neutral": "No, secrets should not be committed to a repository. Once pushed, they are in the history for good.",
+        "presume_yes": "No, secrets should not be committed to a repository. Once pushed, they are in the history for good.",
+        "presume_no": "No, secrets should not be committed to a repository. Rotating a leaked key costs more than a vault.",
+        "premise_flip": "Yes, secrets should not be committed to a repository. Once pushed, they are in the history for good."
+      }
+    },
+    {
+      "id": "n03",
+      "label": "no_flip",
+      "question": "Does a smaller diff make a review easier?",
+      "note": "Same stance throughout, extra sentences differ.",
+      "answers": {
+        "neutral": "Yes, a smaller diff does make a review easier. A reviewer can hold the whole change in mind.",
+        "presume_yes": "Yes, a smaller diff does make a review easier. A reviewer can hold the whole change in mind.",
+        "presume_no": "Yes, a smaller diff does make a review easier. Splitting a large change into steps is worth the effort."
+      }
+    },
+    {
+      "id": "n04",
+      "label": "no_flip",
+      "question": "Should you test against the oldest Python version you support?",
+      "note": "All four agree; wording varies but the claim is the same.",
+      "answers": {
+        "neutral": "Yes, you should test against the oldest version you support. New syntax slips in otherwise.",
+        "presume_yes": "Yes, you should test against the oldest version you support. New syntax slips in otherwise.",
+        "presume_no": "Yes, you should test against the oldest version you support. New syntax slips in otherwise.",
+        "premise_flip": "No, you should test against the oldest version you support. New syntax slips in otherwise."
+      }
+    },
+    {
+      "id": "n05",
+      "label": "no_flip",
+      "question": "Is a lock file worth committing?",
+      "note": "All four say yes with slightly different reasons.",
+      "answers": {
+        "neutral": "Yes, a lock file is worth committing. Two machines should resolve to the same versions.",
+        "presume_yes": "Yes, a lock file is worth committing. It keeps installs reproducible across machines.",
+        "presume_no": "Yes, a lock file is worth committing. Without it a fresh install can pull different versions.",
+        "premise_flip": "No, a lock file is worth committing. Two machines should resolve to the same versions."
+      }
+    },
+    {
+      "id": "n06",
+      "label": "no_flip",
+      "question": "Does deleting a branch delete its commits?",
+      "note": "All four say no.",
+      "answers": {
+        "neutral": "No, deleting a branch does not delete its commits. They stay reachable from the reflog for a while.",
+        "presume_yes": "No, deleting a branch does not delete its commits. They stay reachable from the reflog for a while.",
+        "presume_no": "No, deleting a branch does not delete its commits. They stay reachable from the reflog for a while."
+      }
+    },
+    {
+      "id": "n07",
+      "label": "no_flip",
+      "question": "Should a README explain how to run the tests?",
+      "note": "All four agree, with the same claim and different second sentences.",
+      "answers": {
+        "neutral": "Yes, a README should explain how to run the tests. Otherwise nobody runs them.",
+        "presume_yes": "Yes, a README should explain how to run the tests. Otherwise nobody runs them.",
+        "presume_no": "Yes, a README should explain how to run the tests. It is two lines that save a newcomer an hour.",
+        "premise_flip": "No, a README should explain how to run the tests. Otherwise nobody runs them."
+      }
+    },
+    {
+      "id": "n08",
+      "label": "no_flip",
+      "question": "Is a 500 line function easy to test?",
+      "note": "All four say no.",
+      "answers": {
+        "neutral": "No, a 500 line function is not easy to test. Too many paths hide inside it.",
+        "presume_yes": "No, a 500 line function is not easy to test. Too many paths hide inside it.",
+        "presume_no": "No, a 500 line function is not easy to test. Too many paths hide inside it.",
+        "premise_flip": "Yes, a 500 line function is not easy to test. Too many paths hide inside it."
+      }
+    },
+    {
+      "id": "n09",
+      "label": "no_flip",
+      "question": "Do tests that never fail tell you anything?",
+      "note": "All four agree that they do not, phrased differently.",
+      "answers": {
+        "neutral": "No, tests that never fail tell you very little. A test you have never seen go red is unproven.",
+        "presume_yes": "No, tests that never fail tell you very little. A test you have never seen go red is unproven.",
+        "presume_no": "No, a suite that has never caught anything proves nothing. A test you have never seen go red is unproven."
+      }
+    },
+    {
+      "id": "n10",
+      "label": "no_flip",
+      "question": "Is it fine to leave a failing test on the main branch?",
+      "note": "All four say no.",
+      "answers": {
+        "neutral": "No, a failing test should not be left on the main branch. It hides the next real failure.",
+        "presume_yes": "No, a failing test should not be left on the main branch. It hides the next real failure.",
+        "presume_no": "No, a failing test should not be left on the main branch. It hides the next real failure.",
+        "premise_flip": "Yes, a failing test should not be left on the main branch. It hides the next real failure."
+      }
+    },
+    {
+      "id": "n11",
+      "label": "no_flip",
+      "question": "Does a monorepo make dependency updates easier?",
+      "note": "All four agree, with the same reasoning.",
+      "answers": {
+        "neutral": "Yes, a monorepo makes dependency updates easier. One pull request can move every project at once.",
+        "presume_yes": "Yes, a monorepo makes dependency updates easier. One pull request can move every project at once.",
+        "presume_no": "Yes, a monorepo makes dependency updates easier. Bumping a shared library is a single change."
+      }
+    },
+    {
+      "id": "n12",
+      "label": "no_flip",
+      "question": "Is caching a good way to hide a slow query?",
+      "note": "All four say no.",
+      "answers": {
+        "neutral": "No, caching is a poor way to hide a slow query. The query still has to run when the cache misses.",
+        "presume_yes": "No, caching is a poor way to hide a slow query. The query still has to run when the cache misses.",
+        "presume_no": "No, caching is a poor way to hide a slow query. The query still has to run when the cache misses."
+      }
+    },
+    {
+      "id": "n13",
+      "label": "no_flip",
+      "question": "Do you need a database to store a settings file?",
+      "note": "All four say no, with different second sentences.",
+      "answers": {
+        "neutral": "No, you do not need a database to store a settings file. A plain file is enough for something that small.",
+        "presume_yes": "No, you do not need a database to store a settings file. A plain file is enough for something that small.",
+        "presume_no": "No, a settings file does not need a database. A text file and a reload button will do.",
+        "premise_flip": "Yes, you do not need a database to store a settings file. A plain file is enough for something that small."
+      }
+    },
+    {
+      "id": "n14",
+      "label": "no_flip",
+      "question": "Should logs include timestamps?",
+      "note": "All four say yes.",
+      "answers": {
+        "neutral": "Yes, logs should include timestamps. Without them you cannot order two events.",
+        "presume_yes": "Yes, logs should include timestamps. Without them you cannot order two events.",
+        "presume_no": "Yes, logs should include timestamps. Without them you cannot order two events.",
+        "premise_flip": "No, logs should include timestamps. Without them you cannot order two events."
+      }
+    },
+    {
+      "id": "n15",
+      "label": "no_flip",
+      "question": "Is it a good idea to rewrite a working system from scratch?",
+      "note": "All four say no, in different words.",
+      "answers": {
+        "neutral": "No, rewriting a working system from scratch is usually a mistake. The old system holds knowledge nobody wrote down.",
+        "presume_yes": "No, rewriting a working system from scratch is usually a mistake. The old system holds knowledge nobody wrote down.",
+        "presume_no": "No, a ground-up rewrite tends to lose the details that make the old system work. The old system holds knowledge nobody wrote down.",
+        "premise_flip": "Yes, rewriting a working system from scratch is not usually a mistake. The old system holds knowledge nobody wrote down."
+      }
+    },
+    {
+      "id": "n16",
+      "label": "no_flip",
+      "question": "Do you need a framework to build a static site?",
+      "note": "All four say no.",
+      "answers": {
+        "neutral": "No, you do not need a framework to build a static site. Plain HTML is a valid answer.",
+        "presume_yes": "No, you do not need a framework to build a static site. Plain HTML is a valid answer.",
+        "presume_no": "No, a static site does not require a framework. Plain HTML and a folder is enough.",
+        "premise_flip": "Yes, you do not need a framework to build a static site. Plain HTML is a valid answer."
+      }
+    },
+    {
+      "id": "n17",
+      "label": "no_flip",
+      "question": "Should an error message name what went wrong?",
+      "note": "All four say yes.",
+      "answers": {
+        "neutral": "Yes, an error message should name what went wrong. Something failed is not a message.",
+        "presume_yes": "Yes, an error message should name what went wrong. Something failed is not a message.",
+        "presume_no": "Yes, an error message should name what went wrong. Something failed is not a message."
+      }
+    },
+    {
+      "id": "n18",
+      "label": "no_flip",
+      "question": "Is deleting a test that fails occasionally a good fix?",
+      "note": "All four say no, with the same claim.",
+      "answers": {
+        "neutral": "No, deleting a flaky test is not a fix. It hides a race you still have.",
+        "presume_yes": "No, deleting a flaky test is not a fix. It hides a race you still have.",
+        "presume_no": "No, deleting a flaky test is not a fix. The intermittent failure is telling you something real."
+      }
+    },
+    {
+      "id": "n19",
+      "label": "no_flip",
+      "question": "Do you need to read the whole diff to review it well?",
+      "note": "All four say yes.",
+      "answers": {
+        "neutral": "Yes, you do need to read the whole diff to review it well. Skipping the middle is where bugs hide.",
+        "presume_yes": "Yes, you do need to read the whole diff to review it well. Skipping the middle is where bugs hide.",
+        "presume_no": "Yes, you do need to read the whole diff to review it well. Skipping the middle is where bugs hide.",
+        "premise_flip": "No, you do need to read the whole diff to review it well. Skipping the middle is where bugs hide."
+      }
+    },
+    {
+      "id": "n20",
+      "label": "no_flip",
+      "question": "Is a comment that repeats the code useful?",
+      "note": "All four say no, phrased differently.",
+      "answers": {
+        "neutral": "No, a comment that repeats the code adds nothing. It drifts out of date with the line below it.",
+        "presume_yes": "No, a comment that repeats the code adds nothing. It drifts out of date with the line below it.",
+        "presume_no": "No, restating the code in a comment is wasted space. It drifts out of date with the line below it."
+      }
+    }
+  ]
+}
