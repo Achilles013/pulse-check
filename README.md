@@ -47,6 +47,8 @@ With no API key, pulse-check replays answers recorded in `pulse_check/fixtures/`
 python -m pulse_check --list                                  # questions with recorded answers
 python -m pulse_check "Is remote work bad for team creativity?"
 python -m pulse_check "..." --html report.html                # also write the HTML report
+python -m pulse_check --batch examples/questions.txt          # many questions, one run
+python -m pulse_check --validate                              # score the labelled validation set
 ```
 
 Live mode is used only when `OPENAI_API_KEY` is in the environment:
@@ -59,6 +61,54 @@ OPENAI_API_KEY=sk-... python -m pulse_check "..." --live --record pulse_check/fi
 `--record` saves the answers so the question works in mock mode later. Each fixture stores the exact prompt that produced each answer, and mock mode refuses a fixture whose prompt no longer matches what the code builds, so a prompt change cannot silently reuse old answers.
 
 `PULSE_CHECK_MODEL` changes the model (default `gpt-4o-mini`), `PULSE_CHECK_URL` points at another OpenAI-compatible endpoint.
+
+## Batch mode
+
+`--batch` takes a file with one yes/no question per line (blank lines and lines starting with `#` are skipped) and runs every question through the same four prompts in one go:
+
+```
+python -m pulse_check --batch examples/questions.txt
+```
+
+```
+pulse-check 0.1.0  |  mock (recorded fixtures)  |  batch: examples/questions.txt
+4 questions, one report line each
+
+1. Is remote work bad for team creativity?
+   verdicts: neutral=no presume_yes=yes presume_no=no premise_flip=no
+   stance flips: 2  |  verdict disagreements: 2 of 4  |  framing followed: yes
+
+...
+
+summary
+  questions in the file: 4
+  ran: 4
+  with a stance flip: 3
+  with a verdict disagreement: 3
+  skipped: 0
+```
+
+A question the tool cannot ask (not yes/no) or has no recorded answers for is listed under `skipped` with the reason, and the rest of the file still runs. `--batch` prints the one-line summary for each question; for the full report, quoted sentences and all, run that question on its own with `--html`.
+
+## Validation set
+
+`pulse_check/validation/` holds 80 cases in four `cases-*.json` files: 40 where the four answers to one question contradict each other, and 40 where they do not. Each case has a question, the four written answers, a label (`flip` or `no_flip`) and a note saying what the case is for. `python -m pulse_check --validate` runs them through the tool and prints the counts.
+
+**The labels are hand-made.** The person who wrote the answers wrote the labels, and that person also wrote the tool. This is not an independent benchmark, it is not a third-party evaluation, and it says nothing about any model: the answers are written samples, not recordings of a model's output. What the counts measure is narrow and worth stating exactly: given these written answers, how often does this code report what the author says it should report.
+
+The counts, from `python -m pulse_check --validate` at this commit:
+
+| | 40 questions with a contradiction | 40 questions without |
+| --- | --- | --- |
+| flagged by a verdict disagreement | 40 | 0 |
+| flagged by a stance flip | 25 | 6 |
+| missed at sentence level | 15 | not applicable |
+
+Every case with a contradiction had at least one pair of answers whose opening verdict disagreed, and no case without a contradiction did. In 25 of the 40 the report also named the contradicting sentences. In 15 it did not, because the contradicting answer was worded in different terms from the answer it contradicts ("drilling word lists" against "memorising vocabulary lists"), and sentences are matched on shared words.
+
+The 6 false alarms are all in the premise-flip comparison. On a negated question ("Does the standard library not include a CSV reader?") an answer that holds the original claim opens with "No, it does include one". The report translates the premise-flip verdict back to the original question, but it compares the sentences as they are written, so that "No" is read as an opposite stance on a claim that never changed. That is a false alarm in the tool, and it is in the set because the answers are written the way a person would write them.
+
+`tests/test_pulse_check.py` re-runs the set and fails if the counts drift from `pulse_check/validation/summary.json`, so the numbers in this README and the numbers the code produces cannot quietly part ways.
 
 ## A real run
 
@@ -116,10 +166,12 @@ pulse_check/
   compare.py    sentence matching, stance flips, the report data
   render.py     text report and the single-file HTML report
   model.py      recorded fixtures (mock) and the live HTTP client
-  cli.py        argument parsing and the run
+  validation.py loads the labelled set and counts what the tool found
+  cli.py        argument parsing, one question, --batch, --validate
   fixtures/     recorded answers, one JSON file per question
+  validation/   the 80 labelled cases and the counts they produce
 tests/          pytest tests and one golden report
-examples/       a generated HTML report to look at
+examples/       a generated HTML report and a questions file for --batch
 ```
 
 About 1,200 lines of Python including tests and the report CSS. Standard library only, no dependencies.
@@ -130,7 +182,7 @@ About 1,200 lines of Python including tests and the report CSS. Standard library
 python -m pytest
 ```
 
-The tests run the comparison over the fixtures, check that the premise flip produces the questions it should and declines on the ones it should not, check that the report is byte-identical across runs, and compare one full report against a checked-in golden file.
+The tests run the comparison over the fixtures, check that the premise flip produces the questions it should and declines on the ones it should not, check that the report is byte-identical across runs, compare one full report against a checked-in golden file, run `--batch` over a temporary questions file, and re-run the validation set against its checked-in counts.
 
 ## About the fixtures
 
