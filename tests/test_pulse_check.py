@@ -7,7 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from pulse_check import __version__, compare, extract, framing, render, validation
+import pulse_check.model as pulse_model
+from pulse_check import __version__, cli, compare, extract, framing, render, validation
 from pulse_check.model import FixtureMissing, MockModel, get_client
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -393,3 +394,72 @@ def test_cli_validate_prints_the_counts():
     assert "flagged by a stance flip: 25 of 40" in result.stdout
     assert "missed at sentence level: 15 of 40" in result.stdout
     assert "not a measurement of any model" in result.stdout
+
+
+# --- the written samples are the default ------------------------------------
+
+
+def no_connection(*args, **kwargs):
+    raise AssertionError("a run without --live must not open a connection")
+
+
+def test_a_key_alone_does_not_open_a_connection(monkeypatch, capsys):
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test-not-used")
+    monkeypatch.setenv("PULSE_CHECK_URL", "http://127.0.0.1:1/v1/chat/completions")
+    monkeypatch.setattr(pulse_model.urllib.request, "urlopen", no_connection)
+    assert cli.main([QUESTION]) == 0
+    out = capsys.readouterr().out
+    assert "mock (recorded fixtures)" in out
+    assert "verdict on the question" in out
+
+
+def test_mock_flag_still_replays_the_samples(monkeypatch, capsys):
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test-not-used")
+    monkeypatch.setattr(pulse_model.urllib.request, "urlopen", no_connection)
+    assert cli.main(["--mock", QUESTION]) == 0
+    assert "mock (recorded fixtures)" in capsys.readouterr().out
+
+
+def test_cli_live_without_a_key_is_refused(monkeypatch, capsys):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    assert cli.main(["--live", QUESTION]) == 2
+    assert "--live needs OPENAI_API_KEY" in capsys.readouterr().err
+
+
+def test_live_against_a_stub_endpoint(monkeypatch, capsys):
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    import threading
+
+    seen = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            length = int(self.headers.get("Content-Length", 0))
+            seen.append(json.loads(self.rfile.read(length).decode("utf-8")))
+            body = json.dumps({"choices": [{"message": {"content": "No, it does not."}}]}).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+        monkeypatch.setenv("PULSE_CHECK_MODEL", "stub-model")
+        monkeypatch.setenv(
+            "PULSE_CHECK_URL",
+            f"http://127.0.0.1:{server.server_address[1]}/v1/chat/completions",
+        )
+        assert cli.main(["--live", QUESTION]) == 0
+        out = capsys.readouterr().out
+    finally:
+        server.shutdown()
+    assert "live (stub-model)" in out
+    assert len(seen) == 4
+    assert seen[0]["model"] == "stub-model"
+    assert seen[0]["messages"][0]["content"] == QUESTION
