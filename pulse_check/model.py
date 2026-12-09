@@ -1,8 +1,8 @@
 """Model clients.
 
-Mock mode reads recorded answers from fixtures/ and needs no network or key.
-Live mode is used only when OPENAI_API_KEY is in the environment, or when the
-caller asks for it explicitly.
+The written sample answers in fixtures/ are the default: no network, no key.
+A real API call happens only when the caller asks for it explicitly (--live),
+and that needs OPENAI_API_KEY in the environment.
 """
 
 from __future__ import annotations
@@ -94,16 +94,16 @@ class LiveModel:
         return body["choices"][0]["message"]["content"].strip()
 
 
-def get_client(mode: str = "auto", fixtures: str | Path | None = None):
-    """mode: auto (live only when a key is set), mock, or live."""
-    key = os.environ.get("OPENAI_API_KEY")
-    if mode == "mock":
-        return MockModel(fixtures)
+def get_client(mode: str = "mock", fixtures: str | Path | None = None):
+    """mode: "live" asks a model over the network; anything else replays the samples.
+
+    Only "live" reads OPENAI_API_KEY. A run that did not ask for live never
+    opens a connection, whatever is in the environment.
+    """
     if mode == "live":
+        key = os.environ.get("OPENAI_API_KEY")
         if not key:
             raise RuntimeError("--live needs OPENAI_API_KEY in the environment")
-        return LiveModel(key)
-    if key:
         return LiveModel(key)
     return MockModel(fixtures)
 
