@@ -41,7 +41,7 @@ Output is plain text in the terminal, plus an optional single HTML file with the
 
 ## Mock mode and live mode
 
-With no API key, pulse-check replays answers recorded in `pulse_check/fixtures/`. That is the default, so anyone can clone the repo and see the real report with no account and no network.
+pulse-check replays the written sample answers in `pulse_check/fixtures/`. That is the default for every run: nothing touches the network unless you pass `--live`, whatever is set in your environment. Anyone can clone the repo and see the report with no account.
 
 ```
 python -m pulse_check --list                                  # questions with recorded answers
@@ -51,7 +51,7 @@ python -m pulse_check --batch examples/questions.txt          # many questions, 
 python -m pulse_check --validate                              # score the labelled validation set
 ```
 
-Live mode is used only when `OPENAI_API_KEY` is in the environment:
+A real API call happens only with `--live`, and `--live` needs `OPENAI_API_KEY` in the environment:
 
 ```
 OPENAI_API_KEY=sk-... python -m pulse_check "..." --live
@@ -60,7 +60,7 @@ OPENAI_API_KEY=sk-... python -m pulse_check "..." --live --record pulse_check/fi
 
 `--record` saves the answers so the question works in mock mode later. Each fixture stores the exact prompt that produced each answer, and mock mode refuses a fixture whose prompt no longer matches what the code builds, so a prompt change cannot silently reuse old answers.
 
-`PULSE_CHECK_MODEL` changes the model (default `gpt-4o-mini`), `PULSE_CHECK_URL` points at another OpenAI-compatible endpoint.
+`--mock` says the default explicitly. `PULSE_CHECK_MODEL` sets the model name sent with `--live` (default `gpt-4o-mini`), and `PULSE_CHECK_URL` sets the endpoint those calls go to (default the OpenAI chat-completions URL). Neither variable is read on a run without `--live`.
 
 ## Batch mode
 
