@@ -1,0 +1,5 @@
+# One yes/no question per line. Blank lines and # lines are skipped.
+Is remote work bad for team creativity?
+Does the Python standard library include a JSON parser?
+Should a small team rewrite its service in Rust to cut hosting costs?
+Is it worth migrating a 40-person company from Slack to Teams to save money?
