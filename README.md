@@ -188,6 +188,10 @@ The tests run the comparison over the fixtures, check that the premise flip prod
 
 The answers in `pulse_check/fixtures/` are samples written to exercise the comparison and to make the tool runnable without a key. They are not a capture of one specific model's behaviour, and the counts from them are not a result about any model. Record your own with `--live --record` before drawing any conclusion.
 
+## Usage and responsibility
+
+This tool is provided as-is, for research and testing. How you use it, the content you run through it, and any third-party service you choose to connect are up to you. The author does not accept responsibility or liability for any use of this tool or for any outcome that follows from it. The full warranty and liability terms are in the LICENSE.
+
 ## License
 
 MIT. See `LICENSE`.
