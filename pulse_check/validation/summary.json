@@ -1,0 +1,15 @@
+{
+  "about": "Counts from running pulse-check over the cases in cases.json. Regenerate with: python -m pulse_check --validate. The labels are hand-written; see the Validation set section of the README.",
+  "counts": {
+    "cases": 80,
+    "flip_cases": 40,
+    "no_flip_cases": 40,
+    "caught_verdict": 40,
+    "caught_sentence": 25,
+    "missed_sentence": 15,
+    "false_alarms_sentence": 6,
+    "false_alarms_verdict": 0,
+    "missed_ids": ["f02","f08","f09","f15","f17","f18","f22","f24","f25","f28","f30","f32","f33","f36","f38"],
+    "false_alarm_ids": ["n04","n05","n07","n19","n28","n39"]
+  }
+}
