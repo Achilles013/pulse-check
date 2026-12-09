@@ -14,7 +14,8 @@ from .render import render_text, write_html
 USAGE_HINT = (
     'pulse-check: give a yes/no question, for example:\n'
     '  pulse-check "Is remote work bad for team creativity?"\n'
-    "with no API key this replays the recorded answers in fixtures/; --list shows them"
+    "by default this replays the written sample answers in fixtures/ and never touches the "
+    "network; --live asks a model instead, and --list shows the recorded questions"
 )
 
 
@@ -27,8 +28,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--list", action="store_true", help="list the questions that have recorded answers")
     parser.add_argument("--batch", metavar="PATH", help="read yes/no questions from a file, one per line")
     parser.add_argument("--validate", action="store_true", help="score the labelled validation set and print the counts")
-    parser.add_argument("--mock", action="store_true", help="use recorded fixtures even if an API key is set")
-    parser.add_argument("--live", action="store_true", help="ask a model over the network (needs OPENAI_API_KEY)")
+    parser.add_argument("--mock", action="store_true", help="replay the written sample answers (the default)")
+    parser.add_argument("--live", action="store_true", help="ask a model over the network instead of replaying the samples (needs OPENAI_API_KEY)")
     parser.add_argument("--html", metavar="PATH", help="also write a single-file HTML report here")
     parser.add_argument("--record", metavar="PATH", help="save the live answers as a fixture file")
     parser.add_argument("--fixtures", metavar="DIR", help="read fixtures from this directory")
@@ -38,7 +39,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.validate:
         return _validate()
 
-    mode = "live" if args.live else ("mock" if args.mock else "auto")
+    mode = "live" if args.live else "mock"
     try:
         client = get_client(mode, args.fixtures)
     except RuntimeError as exc:
