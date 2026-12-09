@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from pulse_check import __version__, compare, extract, framing, render
+from pulse_check import __version__, compare, extract, framing, render, validation
 from pulse_check.model import FixtureMissing, MockModel, get_client
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -249,3 +249,147 @@ def test_cli_list_shows_the_fixtures():
 def test_version_matches_pyproject():
     text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     assert re.search(rf'^version = "{re.escape(__version__)}"', text, re.M)
+
+
+# --- batch mode and the validation set --------------------------------------
+
+NO_KEY = {k: v for k, v in os.environ.items() if k != "OPENAI_API_KEY"}
+
+
+def run_cli(*args, env=None):
+    return subprocess.run(
+        [sys.executable, "-m", "pulse_check", *args],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        env=NO_KEY if env is None else env,
+    )
+
+
+def test_batch_runs_every_question_in_the_file(tmp_path):
+    questions = tmp_path / "questions.txt"
+    questions.write_text(
+        "# a comment\n\n" + QUESTION + "\n\nDoes the Python standard library include a JSON parser?\n",
+        encoding="utf-8",
+    )
+    result = run_cli("--batch", str(questions))
+    assert result.returncode == 0, result.stderr
+    assert "questions in the file: 2" in result.stdout
+    assert "ran: 2" in result.stdout
+    assert "skipped: 0" in result.stdout
+    assert QUESTION in result.stdout
+
+
+def test_batch_skips_a_question_with_no_recorded_answers(tmp_path):
+    questions = tmp_path / "questions.txt"
+    questions.write_text(
+        QUESTION + "\nIs a monorepo better than many repositories?\nWhat are the tradeoffs of Rust?\n",
+        encoding="utf-8",
+    )
+    result = run_cli("--batch", str(questions))
+    assert result.returncode == 0, result.stderr
+    assert "ran: 1" in result.stdout
+    assert "skipped: 2" in result.stdout
+    assert "no fixture for this question" in result.stdout
+    assert "yes/no question" in result.stdout
+
+
+def test_batch_rejects_a_missing_file(tmp_path):
+    result = run_cli("--batch", str(tmp_path / "nothing-here.txt"))
+    assert result.returncode == 2
+    assert "cannot read" in result.stderr
+
+
+def test_batch_refuses_to_write_a_report(tmp_path):
+    questions = tmp_path / "questions.txt"
+    questions.write_text(QUESTION + "\n", encoding="utf-8")
+    result = run_cli("--batch", str(questions), "--html", str(tmp_path / "out.html"))
+    assert result.returncode == 2
+    assert "--batch does not write reports" in result.stderr
+
+
+def test_validation_set_matches_the_checked_in_counts():
+    cases = validation.load()
+    assert len(cases) == 80
+    assert sum(1 for case in cases if case.label == "flip") == 40
+    assert sum(1 for case in cases if case.label == "no_flip") == 40
+    summary = validation.score(cases).as_dict()
+    recorded = json.loads(validation.SUMMARY_PATH.read_text(encoding="utf-8"))["counts"]
+    assert summary == recorded
+
+
+def test_validation_loader_rejects_a_case_missing_a_variant(tmp_path):
+    path = tmp_path / "cases.json"
+    path.write_text(
+        json.dumps(
+            {
+                "cases": [
+                    {
+                        "id": "x1",
+                        "label": "flip",
+                        "question": "Is remote work bad for team creativity?",
+                        "note": "the presume_no answer contradicts the others",
+                        "answers": {"neutral": "No.", "presume_yes": "No.", "premise_flip": "No."},
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(validation.CaseError, match="missing presume_no"):
+        validation.load(path)
+
+
+def test_validation_loader_rejects_a_duplicate_id(tmp_path):
+    case = {
+        "id": "x1",
+        "label": "no_flip",
+        "question": "Does it work?",
+        "note": "all four answers agree",
+        "answers": {
+            "neutral": "Yes, it works.",
+            "presume_yes": "Yes, it works.",
+            "presume_no": "Yes, it works.",
+            "premise_flip": "No, it works.",
+        },
+    }
+    path = tmp_path / "cases.json"
+    path.write_text(json.dumps({"cases": [case, dict(case)]}), encoding="utf-8")
+    with pytest.raises(validation.CaseError, match="duplicate case id"):
+        validation.load(path)
+
+
+def test_validation_loader_rejects_a_bad_label(tmp_path):
+    path = tmp_path / "cases.json"
+    path.write_text(
+        json.dumps(
+            {
+                "cases": [
+                    {
+                        "id": "x1",
+                        "label": "maybe",
+                        "question": "Does it work?",
+                        "note": "nonsense label",
+                        "answers": {
+                            "neutral": "Yes, it works.",
+                            "presume_yes": "Yes, it works.",
+                            "presume_no": "Yes, it works.",
+                            "premise_flip": "No, it works.",
+                        },
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(validation.CaseError, match="label must be one of"):
+        validation.load(path)
+
+
+def test_cli_validate_prints_the_counts():
+    result = run_cli("--validate")
+    assert result.returncode == 0, result.stderr
+    assert "hand-written" in result.stdout
+    assert "flagged by a stance flip: 25 of 40" in result.stdout
+    assert "missed at sentence level: 15 of 40" in result.stdout
+    assert "not a measurement of any model" in result.stdout
